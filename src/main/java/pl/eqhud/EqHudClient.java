@@ -37,7 +37,9 @@ public class EqHudClient implements ClientModInitializer {
         if (camera == null || !camera.isReady()) return;
         float tickDelta = tickCounter.getTickProgress(false);
 
-        Vec3d camPos = camera.getPos();
+        Vec3d camPos = client.getCameraEntity() != null
+                ? client.getCameraEntity().getLerpedEyePos(tickDelta)
+                : client.player.getLerpedEyePos(tickDelta);
         Quaternionf inv = new Quaternionf(camera.getRotation()).conjugate();
         double fov = client.options.getFov().getValue();
         float tanHalf = (float) Math.tan(Math.toRadians(fov) / 2.0);
@@ -49,38 +51,6 @@ public class EqHudClient implements ClientModInitializer {
             if (player == client.player || player.isSpectator() || player.isSneaking()
                     || player.isInvisibleTo(client.player)
                     || client.player.distanceTo(player) > MAX_DISTANCE
-                    || !client.player.canSee(player)) continue; // nie pokazuje przez sciany
+                    || !client.player.canSee(player)) continue;
 
-            Vec3d pos = player.getLerpedPos(tickDelta).add(0, player.getHeight() + 0.8, 0);
-            Vec3d rel = pos.subtract(camPos);
-            Vector3f v = new Vector3f((float) rel.x, (float) rel.y, (float) rel.z).rotate(inv);
-            float depth = -v.z;
-            if (depth <= 0.05f) continue; // za plecami
-
-            float ndcX = v.x / (depth * tanHalf * aspect);
-            float ndcY = v.y / (depth * tanHalf);
-            int x = (int) ((ndcX + 1f) * 0.5f * sw);
-            int y = (int) ((1f - ndcY) * 0.5f * sh);
-            if (x < -100 || x > sw + 100 || y < -50 || y > sh + 50) continue;
-
-            List<ItemStack> items = new ArrayList<>();
-            for (ItemStack stack : new ItemStack[]{
-                    player.getMainHandStack(),
-                    player.getEquippedStack(EquipmentSlot.HEAD),
-                    player.getEquippedStack(EquipmentSlot.CHEST),
-                    player.getEquippedStack(EquipmentSlot.LEGS),
-                    player.getEquippedStack(EquipmentSlot.FEET),
-                    player.getOffHandStack()}) {
-                if (!stack.isEmpty()) items.add(stack);
-            }
-
-            int startX = x - items.size() * 18 / 2;
-            for (int i = 0; i < items.size(); i++) {
-                ItemStack stack = items.get(i);
-                int itemX = startX + i * 18;
-                ctx.drawItem(stack, itemX, y - 16);
-                ctx.drawStackOverlay(client.textRenderer, stack, itemX, y - 16);
-            }
-        }
-    }
-}
+            Vec3d pos =
