@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "eqhud",
+  "version": "1.0.0",
+  "name": "EQ HUD",
+  "description": "Pokazuje ekwipunek widocznych graczy",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.eqhud.EqHudClient"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}
